@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>សួស្ដីឆ្នាំថ្មី ២០២៧</title>
+  <style>
+    :root {
+      --bg-1: #090d16;
+      --bg-2: #16213e;
+      --gold: #f6c945;
+      --gold-soft: #ffe89e;
+      --accent: #38bdf8;
+      --glass: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.16);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: "Noto Sans Khmer", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1) 70%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 520px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(246, 201, 69, 0.15);
+      border: 1px solid rgba(246, 201, 69, 0.4);
+      color: var(--gold-soft);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .year {
+      font-size: clamp(2.8rem, 10vw, 4.4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      background: linear-gradient(135deg, #fff6c2, var(--gold), #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+
+    .recipient {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+      word-break: break-word;
+    }
+
+    .wish {
+      color: var(--muted);
+      line-height: 1.8;
+      font-size: 1rem;
+      margin-bottom: 24px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 10px;
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    input, textarea {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), #f59e0b);
+      color: #111827;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .status {
+      min-height: 22px;
+      font-size: 0.85rem;
+      color: #86efac;
+      text-align: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <main class="card">
+    <div class="badge">✨ អបអរសាទរឆ្នាំថ្មី</div>
+    <div class="year">2027</div>
+    <h1>សួស្ដីឆ្នាំថ្មី ឆ្នាំសកល ២០២៧</h1>
+
+    <div class="recipient" id="recipientName">មិត្តជាទីរាប់អាន</div>
+
+    <p class="wish" id="wishMessage">
+      សូមជូនពរឱ្យឆ្នាំ ២០២៧ នាំមកនូវសុខភាពល្អ សុភមង្គល ការងាររីកចម្រើន និងសម្រេចបានគ្រប់គោលដៅដែលអ្នកបានកំណត់។
+    </p>
+
+    <form class="controls" id="cardForm">
+      <div>
+        <label for="nameInput">ឈ្មោះអ្នកទទួល</label>
+        <input id="nameInput" type="text" placeholder="ឧទាហរណ៍៖ សុខា" />
+      </div>
+
+      <div>
+        <label for="msgInput">សារជូនពរ (ស្រេចចិត្ត)</label>
+        <textarea id="msgInput" placeholder="វាយពាក្យជូនពរផ្ទាល់ខ្លួន..."></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary">បង្កើត Link</button>
+        <button type="button" class="btn-secondary" id="copyBtn">ចម្លង Link</button>
+      </div>
+      <div class="status" id="statusText"></div>
+    </form>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const defaultWish =
+      "សូមជូនពរឱ្យឆ្នាំ ២០២៧ នាំមកនូវសុខភាពល្អ សុភមង្គល ការងាររីកចម្រើន និងសម្រេចបានគ្រប់គោលដៅដែលអ្នកបានកំណត់។";
+
+    const nameFromUrl = (params.get("name") || "").trim();
+    const msgFromUrl = (params.get("msg") || "").trim();
+
+    const recipientEl = document.getElementById("recipientName");
+    const wishEl = document.getElementById("wishMessage");
+    const nameInput = document.getElementById("nameInput");
+    const msgInput = document.getElementById("msgInput");
+    const form = document.getElementById("cardForm");
+    const copyBtn = document.getElementById("copyBtn");
+    const statusText = document.getElementById("statusText");
+
+    function renderCard(name, msg) {
+      recipientEl.textContent = name || "មិត្តជាទីរាប់អាន";
+      wishEl.textContent = msg || defaultWish;
+      document.title = name ? `សួស្ដីឆ្នាំថ្មី ២០២៧ — ${name}` : "សួស្ដីឆ្នាំថ្មី ២០២៧";
+    }
+
+    nameInput.value = nameFromUrl;
+    msgInput.value = msgFromUrl;
+    renderCard(nameFromUrl, msgFromUrl);
+
+    function buildShareUrl() {
+      const url = new URL(window.location.href);
+      const cleanName = nameInput.value.trim();
+      const cleanMsg = msgInput.value.trim();
+
+      if (cleanName) url.searchParams.set("name", cleanName);
+      else url.searchParams.delete("name");
+
+      if (cleanMsg) url.searchParams.set("msg", cleanMsg);
+      else url.searchParams.delete("msg");
+
+      return url.toString();
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const shareUrl = buildShareUrl();
+      window.history.replaceState({}, "", shareUrl);
+      renderCard(nameInput.value.trim(), msgInput.value.trim());
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 3, 45);
+      statusText.textContent = "បានធ្វើបច្ចុប្បន្នភាព URL រួចរាល់!";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const shareUrl = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        statusText.textContent = "បានចម្លង Link ទៅ Clipboard!";
+      } catch {
+        statusText.textContent = shareUrl;
+      }
+    });
+
+    // Sparkle / Confetti particles on Canvas
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function spawnBurst(x, y, count = 24) {
+      const colors = ["#f6c945", "#38bdf8", "#fb7185", "#a78bfa", "#4ade80"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const speed = 1.5 + Math.random() * 4;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1,
+          size: 2 + Math.random() * 3.5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.012 + Math.random() * 0.015
+        });
+      }
+    }
+
+    window.addEventListener("click", (e) => {
+      if (e.target.closest("form")) return;
+      spawnBurst(e.clientX, e.clientY, 28);
+    });
+
+    setInterval(() => {
+      spawnBurst(
+        Math.random() * canvas.width,
+        Math.random() * canvas.height * 0.55,
+        18
+      );
+    }, 1800);
+
+    function loop() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.05;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>
